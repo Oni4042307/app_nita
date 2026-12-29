@@ -22,7 +22,7 @@ main section:not([hidden]){animation:entrar .4s ease-out}
 
 /* Encabezado: cielo con nubes que pasan y Cinnamoroll flotando */
 .cielo{position:relative;overflow:hidden;padding:72px 16px 26px;text-align:center;border-radius:0 0 32px 32px;
-  background:radial-gradient(circle at 15% 20%,#8a7fd655,transparent 45%),linear-gradient(170deg,#1d2766,#3b3f9c 45%,#6d5bb8 80%,#9a7fd0);
+  background:var(--cielo-bg,radial-gradient(circle at 15% 20%,#8a7fd655,transparent 45%),linear-gradient(170deg,#1d2766,#3b3f9c 45%,#6d5bb8 80%,#9a7fd0));transition:background 1.6s ease;
   box-shadow:0 4px 0 #8a7fd0}
 /* luna creciente con brillo */
 .luna{position:absolute;left:20px;top:86px;width:46px;height:46px;border-radius:50%;box-shadow:inset -13px 7px 0 0 #fff4c9;
@@ -197,7 +197,8 @@ body.noche nav button:not(.solo-noche),body:not(.noche) .solo-noche{display:none
 .album button{border-color:#fff;border-radius:14px;box-shadow:0 0 0 2px var(--azul),0 6px 16px rgba(70,56,130,.12)}
 #inicio .opciones button,#carta button,#clave-minet button{box-shadow:0 7px 16px rgba(70,56,130,.22)}
 nav button{box-shadow:0 4px 10px rgba(70,56,130,.08)}
-.brillo{text-shadow:0 0 8px #fff2c9}
+.brillo{text-shadow:0 0 8px #fff2c9;transition:opacity 1.2s}
+body.sky-dia .brillo{opacity:0;animation:none}
 </style>
 </head>
 <body>
@@ -736,6 +737,23 @@ for (let i = 0; i < 18; i++) { // estrellas
   cielo.prepend(b);
 }
 document.getElementById('cabeza-cinna').append(document.querySelector('svg.cinna').cloneNode(true));
+
+// El cielo del encabezado cambia con la hora real: amanece, día, atardece y anochece.
+// No toca el modo secreto de la luna (body.noche pinta su propio cielo).
+const CIELOS = {
+  amanecer: 'radial-gradient(circle at 80% 95%,#ffd9a855,transparent 55%),linear-gradient(175deg,#3a3f80,#8f7bc8 42%,#e8a9c6 74%,#ffd3a6)',
+  dia:      'radial-gradient(circle at 82% 16%,#fff3c0aa,transparent 42%),linear-gradient(170deg,#6f9be6,#a7b6ec 45%,#cbb6ec 80%,#eccbe8)',
+  atardecer:'radial-gradient(circle at 78% 90%,#ffb06a66,transparent 55%),linear-gradient(175deg,#2f3474,#6d54a8 34%,#d4789f 66%,#ffb06a)',
+  noche:    'radial-gradient(circle at 15% 20%,#8a7fd655,transparent 45%),linear-gradient(170deg,#1d2766,#3b3f9c 45%,#6d5bb8 80%,#9a7fd0)'
+};
+function pintarCielo() {
+  const h = new Date().getHours();
+  const momento = h >= 5 && h < 8 ? 'amanecer' : h >= 8 && h < 17 ? 'dia' : h >= 17 && h < 20 ? 'atardecer' : 'noche';
+  document.body.style.setProperty('--cielo-bg', CIELOS[momento]);
+  document.body.classList.toggle('sky-dia', momento === 'dia');
+}
+pintarCielo();
+setInterval(pintarCielo, 10 * 60 * 1000);
 
 // Vuelo en bucle de 13,5 s: escribe "te amo" (0–4,5 s), planea hasta la pista a la derecha (4,5–7,5 s),
 // se queda 3 s, despega (10,5–12 s) mientras la estela se desvanece, y cielo vacío hasta repetir
