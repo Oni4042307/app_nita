@@ -24,9 +24,21 @@ main section:not([hidden]){animation:entrar .4s ease-out}
 .cielo{position:relative;overflow:hidden;padding:72px 16px 26px;text-align:center;border-radius:0 0 32px 32px;
   background:var(--cielo-bg,radial-gradient(circle at 15% 20%,#8a7fd655,transparent 45%),linear-gradient(170deg,#1d2766,#3b3f9c 45%,#6d5bb8 80%,#9a7fd0));transition:background 1.6s ease;
   box-shadow:0 4px 0 #8a7fd0}
-/* luna creciente con brillo */
-.luna{position:absolute;left:20px;top:86px;width:46px;height:46px;border-radius:50%;box-shadow:inset -13px 7px 0 0 #fff4c9;
+/* luna con la fase real de hoy (la dibuja pintarLuna) */
+.luna{position:absolute;left:20px;top:86px;width:46px;height:46px;border-radius:50%;
   filter:drop-shadow(0 0 8px #fff4c9aa);animation:resplandor 4s ease-in-out infinite;pointer-events:none}
+.luna svg{display:block;width:100%;height:100%;overflow:visible;transition:opacity .12s}
+body.noche .luna svg{opacity:0}
+/* luna llena: parpadea en morse y los puntos y rayas se van encendiendo en el cielo */
+.luna.llena{animation:none;filter:drop-shadow(0 0 18px #fff4c9)}
+.luna.apagada svg{opacity:.3}
+.morse{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:9px 16px;margin:20px 84px 0 4px}
+.morse[hidden],body.noche .morse{display:none}
+.morse span{display:flex;gap:7px}
+.morse b{display:flex;gap:2.5px;align-items:center}
+.morse i{width:4px;height:4px;border-radius:4px;background:#fff;opacity:.6;transition:opacity .12s,box-shadow .12s}
+.morse i.raya{width:11px}
+.morse i.on{opacity:1;background:#fff4c9;box-shadow:0 0 7px 2px #fff4c9}
 @keyframes resplandor{50%{filter:drop-shadow(0 0 16px #fff4c9)}}
 .cielo .logo{position:relative;z-index:2;margin:0;font-size:2.4rem;line-height:1.3}
 /* "Mi luNita" sentado en una nube esponjosa */
@@ -205,6 +217,50 @@ body.noche nav button:not(.solo-noche),body:not(.noche) .solo-noche{display:none
 nav button{box-shadow:0 4px 10px rgba(70,56,130,.08)}
 .brillo{text-shadow:0 0 8px #fff2c9;transition:opacity 1.2s}
 body.sky-dia .brillo{opacity:0;animation:none}
+/* ===== El jardín de Nita ===== */
+.jardin{position:relative;border-radius:22px;overflow:hidden;background-image:var(--cielo-bg);background-size:100% 230px;background-repeat:no-repeat;box-shadow:0 12px 28px rgba(70,56,130,.2)}
+.jardin svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.jardin .suelo{transition:filter 1.6s}
+body[data-momento=noche] .jardin .suelo{filter:brightness(.55) saturate(.8)}
+body[data-momento=noche] .jardin .mata{filter:brightness(.88)}
+body[data-momento=amanecer] .jardin .suelo,body[data-momento=atardecer] .jardin .suelo{filter:brightness(.85) sepia(.15)}
+.mata{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.mata .halo{opacity:0;transition:opacity .3s}
+.mata.elegida .halo,.mata:focus-visible .halo{opacity:1}
+.crece{transform:scale(var(--g));transition:transform 1.6s cubic-bezier(.3,1.5,.6,1),filter 1.2s}
+.sed .crece{transform:scale(var(--g)) rotate(9deg);filter:saturate(.4) brightness(.92)}
+.abre{transform:scale(var(--f));transition:transform 1.8s .5s cubic-bezier(.3,1.4,.6,1)}
+.boton{transform:scale(calc(1 - var(--f)));transition:transform 1.2s .5s}
+.mece{animation:mecer 4.5s ease-in-out infinite alternate}
+@keyframes mecer{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+.bicho{opacity:0;transition:opacity 1s;pointer-events:none}
+.florecida .bicho{opacity:1}
+.bicho .vuela{animation:volar 9s ease-in-out infinite}
+@keyframes volar{0%,to{transform:translate(-30px,-120px)}25%{transform:translate(18px,-165px)}50%{transform:translate(46px,-105px)}75%{transform:translate(4px,-140px)}}
+.bicho .ala{animation:aletear .28s ease-in-out infinite alternate}
+@keyframes aletear{to{transform:scaleX(.35)}}
+.bicho .luz{display:none;filter:drop-shadow(0 0 5px #fff6a8)}
+body[data-momento=noche] .bicho .luz{display:block;animation:titilar 2s ease-in-out infinite}
+body[data-momento=noche] .bicho .ala{display:none}
+.regadera{animation:inclinar 2.2s ease-in-out forwards;pointer-events:none}
+@keyframes inclinar{0%{opacity:0;transform:rotate(0)}15%{opacity:1;transform:rotate(0)}32%,80%{opacity:1;transform:rotate(-32deg)}to{opacity:0;transform:rotate(0)}}
+.gota{opacity:0;animation:gotear .55s linear 3;pointer-events:none}
+@keyframes gotear{0%{opacity:0;transform:translateY(0)}15%{opacity:1}to{opacity:.2;transform:translateY(105px)}}
+.jardin .cinna-jardin{position:absolute;left:50%;bottom:2%;width:17%;translate:-50% 0;animation:flotar 3s ease-in-out infinite;pointer-events:none}
+.ficha{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px;padding:14px;border:1px solid #ffffffd0;border-radius:18px;background:rgba(255,255,255,.72);box-shadow:0 12px 28px rgba(70,56,130,.14)}
+.ficha>button.ramo{width:72px;height:72px;flex:none;padding:0;border:3px solid #fff;border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px var(--azul);cursor:pointer}
+.ficha .ramo img{width:100%;height:100%;object-fit:cover;display:block}
+.ficha>div{flex:1 1 190px}
+.ficha strong{display:block;font-family:'Pacifico',cursive;font-weight:400;font-size:1.3rem;color:var(--azul-osc)}
+.ficha small{display:block;margin-top:2px;opacity:.8}
+.ficha .estado{font-weight:700;opacity:1}
+.ficha .acciones{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 100%}
+.ficha .acciones>*{flex:1 1 130px;padding:11px 14px;border:0;border-radius:999px;font:inherit;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
+.ficha .regar{background:var(--rosado);color:#fff;box-shadow:0 7px 16px rgba(70,56,130,.22)}
+.ficha .regar:disabled{background:#e4def3;color:var(--texto);box-shadow:none;cursor:default}
+.ficha .ver3d{background:#fff;color:var(--azul-osc);box-shadow:inset 0 0 0 2px var(--azul)}
+.ficha [hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.mece,.bicho .vuela,.bicho .ala,.cinna-jardin{animation:none!important}}
 </style>
 </head>
 <body>
@@ -263,12 +319,14 @@ body.sky-dia .brillo{opacity:0;animation:none}
     <mask id="revela" maskUnits="userSpaceOnUse"><path fill="none" stroke="#fff" stroke-width="76" stroke-dasharray="0 99999"/></mask>
     <g class="humo" mask="url(#revela)"><path/><text text-anchor="middle">te amo</text></g>
   </svg>
+  <div class="morse" role="img" aria-label="Mensaje en código morse" hidden></div>
   <div id="cabeza-cinna" aria-hidden="true"></div>
 </header>
 <nav>
   <button data-panel="cartas" aria-selected="true">💌 Cartas</button>
   <button data-panel="contador" aria-selected="false">⏳ Contador</button>
   <button data-panel="album" aria-selected="false">📷 Álbum</button>
+  <button data-panel="jardin" aria-selected="false">🌷 Jardín</button>
   <button data-panel="lugares" aria-selected="false">🗺️ Lugares</button>
   <button data-panel="minet" aria-selected="false" class="solo-noche">💋 Nuestra galería de arte</button>
 </nav>
@@ -286,6 +344,15 @@ body.sky-dia .brillo{opacity:0;animation:none}
       height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
   </section>
   <section id="album" hidden><h1>Nuestro álbum</h1><div id="citas"></div></section>
+  <section id="jardin" hidden>
+    <h1>El jardín de Nita</h1>
+    <div class="jardin"></div>
+    <div class="ficha">
+      <button class="ramo" aria-label="Ver la foto" hidden><img alt=""></button>
+      <div aria-live="polite"><strong></strong><small class="texto"></small><small class="estado"></small></div>
+      <div class="acciones"><button class="regar">💧 Regar</button><a class="ver3d" target="_blank">Ver el ramo en 3D</a></div>
+    </div>
+  </section>
   <section id="lugares" hidden><h1>Nuestros lugares</h1><div id="mapa"></div><p class="centro" id="lugares-msg"></p></section>
   <section id="minet" hidden>
     <h1>Practica Mon Minet</h1>
@@ -784,9 +851,60 @@ function pintarCielo() {
   const momento = h >= 5 && h < 8 ? 'amanecer' : h >= 8 && h < 17 ? 'dia' : h >= 17 && h < 20 ? 'atardecer' : 'noche';
   document.body.style.setProperty('--cielo-bg', CIELOS[momento]);
   document.body.classList.toggle('sky-dia', momento === 'dia');
+  document.body.dataset.momento = momento;
 }
 pintarCielo();
 setInterval(pintarCielo, 10 * 60 * 1000);
+
+// La luna muestra la fase real. La noche de luna llena (6 pm a 6 am) dice un mensaje en morse.
+const MORSE = '-. --- ... / -.-. .- ... .- .-. . -- --- ... / -.-. ..- .- -. -.. --- / - . / --. .-. .- -.. ..- . ...';
+const luna = document.getElementById('luna'), cajaMorse = document.querySelector('.morse');
+function anguloLuna(t) { // 0 nueva, 90 creciente, 180 llena, 270 menguante (Meeus abreviado, error menor a 1°)
+  const d = t / 864e5 - 10957.5, rad = Math.PI / 180, s = x => Math.sin(x * rad);
+  const D = 297.8502 + 12.19074912 * d, sol = 357.5291 + .98560028 * d, lu = 134.9634 + 13.06499295 * d;
+  const e = D + 6.289 * s(lu) + 1.274 * s(2 * D - lu) + .658 * s(2 * D) + .214 * s(2 * lu) - 2.101 * s(sol) - .11 * s(D);
+  return (e % 360 + 360) % 360;
+}
+function nocheLlena(t) { // la medianoche más cercana al plenilunio: una sola noche por mes
+  const h = t.getHours();
+  if (h >= 6 && h < 18) return false;
+  const lejos = n => Math.abs(anguloLuna(+new Date(t.getFullYear(), t.getMonth(), t.getDate() + (h >= 18) + n)) - 180);
+  return lejos(0) < 10 && lejos(0) <= lejos(-1) && lejos(0) < lejos(1);
+}
+let turnoMorse = 0;
+async function decirMorse() {
+  const turno = ++turnoMorse, U = 220, esperar = u => new Promise(ok => setTimeout(ok, u * U));
+  cajaMorse.innerHTML = MORSE.split(' / ').map(p => '<span>' + p.split(' ').map(l =>
+    '<b>' + [...l].map(c => c === '-' ? '<i class="raya"></i>' : '<i></i>').join('') + '</b>').join('') + '</span>').join('');
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  while (turno === turnoMorse) {
+    luna.classList.add('apagada');
+    await esperar(7);
+    for (const i of cajaMorse.querySelectorAll('i')) {
+      if (turno !== turnoMorse) return;
+      luna.classList.remove('apagada'); i.classList.add('on');
+      await esperar(i.className.includes('raya') ? 3 : 1);
+      if (turno !== turnoMorse) return;
+      luna.classList.add('apagada'); i.classList.remove('on');
+      await esperar(i.nextSibling ? 1 : i.parentNode.nextSibling ? 3 : 7);
+    }
+    luna.classList.remove('apagada'); // al terminar brilla entera un momento y vuelve a empezar
+    await esperar(18);
+  }
+}
+function pintarLuna(t = new Date()) {
+  const llena = nocheLlena(t), a = llena ? 180 : anguloLuna(+t), k = Math.cos(a * Math.PI / 180);
+  const luz = `M0 -23A23 23 0 0 1 0 23A${Math.abs(23 * k).toFixed(2)} 23 0 0 ${k > 0 ? 0 : 1} 0 -23Z`;
+  luna.innerHTML = `<svg viewBox="-23 -23 46 46" aria-hidden="true"><clipPath id="luz"><path d="${luz}"/></clipPath><g transform="rotate(-20) scale(${a > 180 ? -1 : 1} 1)">
+    <circle r="22.5" fill="#ffffff1c"/><path d="${luz}" fill="#fff4c9"/>
+    <g clip-path="url(#luz)" fill="#e3cf94" opacity=".55"><circle cx="-7" cy="-8" r="5"/><circle cx="8" cy="-3" r="3.4"/><circle cx="-3" cy="9" r="4"/><circle cx="12" cy="9" r="2.4"/><circle cx="-14" cy="4" r="2.2"/></g></g></svg>`;
+  if (llena === luna.classList.contains('llena')) return;
+  luna.classList.toggle('llena', llena);
+  cajaMorse.hidden = !llena;
+  if (llena) decirMorse(); else { turnoMorse++; luna.classList.remove('apagada'); }
+}
+pintarLuna();
+setInterval(() => pintarLuna(), 10 * 60 * 1000);
 
 // Vuelo en bucle de 13,5 s: escribe "te amo" (0–4,5 s), planea hasta la pista a la derecha (4,5–7,5 s),
 // se queda 3 s, despega (10,5–12 s) mientras la estela se desvanece, y cielo vacío hasta repetir
@@ -989,7 +1107,12 @@ async function cargarCinnamoroll() {
   const imgs = await driveListar(DRIVE_CARPETA, "mimeType contains 'image/' and name contains 'cinnamoroll'");
   await Promise.all(imgs.map(async f => {
     // lh3 sí permite leer la imagen desde la página (CORS); la descarga directa de la API a veces lo bloquea
-    const r = await fetch(`https://lh3.googleusercontent.com/d/${f.id}=w800`);
+    let r;
+    for (let i = 0; i < 5; i++) { // Google a veces responde 429 (demasiadas descargas seguidas): se espera y se reintenta
+      r = await fetch(`https://lh3.googleusercontent.com/d/${f.id}=w800`);
+      if (r.ok) break;
+      await new Promise(ok => setTimeout(ok, 1500 * (i + 1)));
+    }
     const c = quitarFondo(await createImageBitmap(await r.blob()));
     c.setAttribute('aria-label', 'Cinnamoroll');
     if (/encabezado/i.test(f.name)) {
@@ -999,6 +1122,9 @@ async function cargarCinnamoroll() {
       cinnaCarta.className = 'cinna';
       cinnaCarta.alt = '';
       cinnaCarta.src = c.toDataURL();
+      const enJardin = cinnaCarta.cloneNode();
+      enJardin.className = 'cinna-jardin';
+      jardin.append(enJardin);
     } else {
       c.className = 'cinna';
       document.querySelector('#ventana svg.cinna')?.replaceWith(c);
@@ -1116,18 +1242,223 @@ async function pintarMapa() {
   return mapa;
 }
 
+// ===== El jardín de Nita =====
+// Las flores que le han regalado. Se riegan una vez al día y con RIEGOS riegos florecen; nunca se mueren.
+// Carpeta "Jardín" en Drive (opcional), una foto por ramo:
+// - "Tulipanes", "Margaritas", "Lirio" u "Orquídeas" → le pone foto a esa planta.
+// - Cualquier otro nombre ("2027-01-14 Rosas rojas") → planta nueva. La flor y el color salen del nombre,
+//   la fecha (opcional) va al principio y el texto es la "Descripción" de la foto.
+// ponytail: el progreso vive en el navegador (localStorage); si cambia de celular empieza de nuevo
+const RIEGOS = 4;
+const plantas = [
+  {id: 'tulipanes', tipo: 'tulipan', nombre: 'Tulipanes', texto: 'Morados y rosados, los de nuestro tercer mes', url: '/ramo/'},
+  {id: 'margaritas', tipo: 'margarita', nombre: 'Margaritas', texto: 'Blancas y lilas', url: '/margaritas/'},
+  {id: 'lirio', tipo: 'lirio', nombre: 'Lirio', texto: 'Lirio stargazer', url: '/lirio/'},
+  {id: 'orquideas', tipo: 'orquidea', nombre: 'Orquídeas', texto: 'Dos varas lilas', url: '/orquideas/'},
+];
+const sinTildes = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+const hoy = () => new Date().toLocaleDateString('sv'); // AAAA-MM-DD, hora del celular
+let riegos = {};
+try { riegos = JSON.parse(localStorage.getItem('jardin')) || {}; } catch {}
+
+// --- dibujo: cada flor mira hacia arriba desde (0,0)
+let degradados = {};
+const tinte = (abajo, arriba) => { // degradado de la base a la punta del pétalo
+  const id = 'jg' + (abajo + arriba).replace(/#/g, '');
+  degradados[id] = `<linearGradient id="${id}" x1="0" y1="1" x2="0" y2="0"><stop stop-color="${abajo}"/><stop offset="1" stop-color="${arriba}"/></linearGradient>`;
+  return `url(#${id})`;
+};
+const petalo = (l, a, color, giro = 0, borde = '#ffffff55') =>
+  `<path d="M0 0C${-a} ${-l * .3} ${-a} ${-l * .95} 0 ${-l}C${a} ${-l * .95} ${a} ${-l * .3} 0 0Z" fill="${color}" stroke="${borde}" stroke-width=".7" transform="rotate(${giro})"/>`;
+const vuelta = (n, fn) => Array.from({length: n}, (_, i) => fn(i * 360 / n, i)).join('');
+const FLOR = {
+  tulipan: ([a, b]) => petalo(36, 13, a, -13) + petalo(36, 13, a, 13) +
+    `<path d="M0 0C-24 -3 -21 -25 -15 -38C-7 -30 0 -16 0 0Z" fill="${tinte(a, b)}"/><path d="M0 0C24 -3 21 -25 15 -38C7 -30 0 -16 0 0Z" fill="${tinte(a, b)}"/>` +
+    petalo(35, 13, tinte(a, b)) + '<path d="M0 -6V-27" stroke="#ffffff55" stroke-width="1.2" stroke-linecap="round"/>',
+  margarita: ([a, b]) => vuelta(16, g => petalo(20, 4.2, tinte(a, b), g, '#7a62a833')) +
+    '<circle r="6.5" fill="#f2cf2a"/><circle r="6.5" fill="none" stroke="#d99a1c" stroke-width="1.6" stroke-dasharray="1.2 1.6"/><circle cx="-1.5" cy="-1.5" r="2.4" fill="#ffe88a"/>',
+  lirio: ([a, b]) => [30, 150, 270, 90, 210, 330].map((g, i) => `<g transform="rotate(${g})">` +
+      petalo(i < 3 ? 36 : 38, i < 3 ? 10 : 14, tinte(a, b), 0, '#fff') +
+      `<path d="M0 -5V-29" stroke="${a}" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>` +
+      [[-3, 12], [3, 13], [-4, 18], [4, 19], [-2.8, 23]].map(([x, y]) => `<circle cx="${x}" cy="${-y}" r=".9" fill="#a3134c"/>`).join('') + '</g>').join('') +
+    '<circle r="4.5" fill="#a6d05e"/>' +
+    vuelta(6, g => `<g transform="rotate(${g + 12})"><path d="M0 0Q3 -10 0 -18" fill="none" stroke="#d4e4aa" stroke-width="1.3"/><ellipse cy="-18.5" rx="3.4" ry="1.5" fill="#6b2412"/></g>`),
+  orquidea: ([a, b]) => [0, 128, 232].map(g => petalo(20, 8.5, tinte(b, a), g)).join('') +
+    `<ellipse cx="-11" cy="-3" rx="12" ry="10" fill="${tinte(a, b)}" stroke="#ffffff66" stroke-width=".7"/><ellipse cx="11" cy="-3" rx="12" ry="10" fill="${tinte(a, b)}" stroke="#ffffff66" stroke-width=".7"/>` +
+    '<path d="M0 0C-8 1 -7 8 -2 8L0 14L2 8C7 8 8 1 0 0Z" fill="#fbf7f8" stroke="#b27cc4" stroke-width=".7"/><circle cy="2" r="2.5" fill="#f4ab1f"/><circle cy="-2.5" r="2.4" fill="#fff"/>',
+  rosa: ([a, b]) => vuelta(6, g => petalo(21, 13, tinte(a, b), g, '#ffffff44')) + vuelta(5, g => petalo(15, 10, tinte(a, b), g + 30, '#ffffff66')) +
+    `<circle r="7" fill="${a}"/><path d="M-4 1a4 4 0 1 1 5 4M-1 1a2 2 0 1 1 2 1" fill="none" stroke="${b}" stroke-width="1.5" stroke-linecap="round"/>`,
+  girasol: ([a, b]) => vuelta(18, g => petalo(29, 5, tinte(a, b), g)) + '<circle r="12" fill="#5a3216"/><circle r="8.5" fill="none" stroke="#a5682a" stroke-width="3" stroke-dasharray="1.5 2"/>',
+};
+const COLORES = [[/roj/, ['#a80f2c', '#f0495c']], [/blanc/, ['#e6def4', '#ffffff']], [/amarill/, ['#eda81c', '#ffe173']], [/naranja/, ['#e8662a', '#ffb46b']],
+  [/azul/, ['#4a63c9', '#a9c0ff']], [/lila|morad|violet/, ['#7a3fb0', '#d0a3e0']], [/rosad|fucsia/, ['#d9488f', '#ffb3d6']]];
+const PROPIOS = { // colores de cada flor cuando el nombre no dice otro; con varios, se alternan
+  tulipan: [['#6a1b9a', '#cc80ff'], ['#b81a70', '#ffa3db']], margarita: [['#e9e2f6', '#ffffff'], ['#b48ad0', '#d9b0e8']],
+  lirio: [['#d4105e', '#fbe3ee']], orquidea: [['#b974c9', '#e2b4ea']], rosa: [['#a80f2c', '#f0495c']], girasol: [['#e8920c', '#ffd440']],
+};
+const FORMA = { // [x, y, giro, tamaño] de cada flor de la mata
+  tulipan: [[-38, -92, -16, .9], [36, -96, 15, .9], [-17, -118, -6, 1], [19, -122, 7, 1], [0, -88, 0, 1.05]],
+  margarita: [[-42, -78, -12, .95], [42, -82, 12, .95], [-25, -112, -6, 1], [24, -116, 8, 1], [0, -138, 0, 1], [0, -90, 0, 1.15], [-22, -62, 0, .9], [24, -58, 0, .9]],
+  lirio: [[-32, -84, -22, .88], [33, -92, 20, .92], [0, -128, 0, 1.08]],
+  orquidea: [], // va en varas, aparte
+  rosa: [[-34, -86, -14, .95], [35, -92, 14, .95], [0, -122, 0, 1.15], [2, -72, 0, .95]],
+  girasol: [[-30, -84, -12, .85], [30, -106, 10, 1], [-4, -138, 0, 1.15]],
+};
+const VERDE = '#3f9b52', OSCURO = '#2c7a41';
+const boton = c => `<g class="boton"><path d="M0 2C-9 0 -8 -14 0 -22C8 -14 9 0 0 2Z" fill="#74b85a"/><path d="M0 -8C-4 -10 -3 -17 0 -22C3 -17 4 -10 0 -8Z" fill="${c}"/></g>`;
+const cabeza = (tipo, col, x, y, giro, s) => `<g transform="translate(${x} ${y}) rotate(${giro}) scale(${s})">${boton(col[1])}<g class="abre">${FLOR[tipo](col)}</g></g>`;
+const hoja = (x, y, l, a, giro) => `<g transform="translate(${x} ${y})">${petalo(l, a, tinte(OSCURO, '#6cc070'), giro, '#ffffff22')}</g>`;
+function dibujarMata({tipo, colores = PROPIOS[tipo]}) {
+  const color = i => colores[i % colores.length];
+  if (tipo === 'orquidea') {
+    const vara = lado => {
+      const puntos = [[14, -92], [22, -112], [35, -126], [50, -128], [62, -116]];
+      return `<path d="M${2 * lado} 0C${6 * lado} -60 ${8 * lado} -140 ${42 * lado} -132Q${58 * lado} -128 ${63 * lado} -114" fill="none" stroke="#6b7f3a" stroke-width="2.6" stroke-linecap="round"/>` +
+        puntos.map(([x, y], i) => cabeza(tipo, color(i), x * lado, y, lado * i * 7, .98 - i * .07)).join('');
+    };
+    return [-72, 70, -48, 46].map((g, i) => hoja(0, 0, i < 2 ? 56 : 46, 13, g)).join('') + vara(-1) + vara(1);
+  }
+  const f = FORMA[tipo], larga = tipo === 'tulipan';
+  const tallos = f.map(([x, y]) => `<path d="M0 0Q${x * .15} ${y * .6} ${x} ${y}" fill="none" stroke="${VERDE}" stroke-width="3" stroke-linecap="round"/>`).join('');
+  const hojas = (larga ? [[-34, 74], [32, 78], [-14, 66], [16, 62]] : [[-62, 40], [60, 42], [-36, 52], [34, 50]]).map(([g, l]) => hoja(0, 0, l, larga ? 8 : 11, g)).join('') +
+    (larga ? '' : hoja(-6, -48, 24, 7, -52) + hoja(6, -56, 24, 7, 50));
+  return tallos + hojas + f.map(([x, y, g, s], i) => cabeza(tipo, color(i), x, y, g, s)).join('');
+}
+
+const jardin = document.querySelector('.jardin'), ficha = document.querySelector('.ficha');
+const lugarMata = i => [i % 2 ? 298 : 102, 268 + (i >> 1) * 194 + (i % 2 ? 10 : 0)];
+let elegida = plantas[0];
+const veces = m => riegos[m.id]?.n || 0;
+const diasSin = m => riegos[m.id] ? Math.round((Date.parse(hoy()) - Date.parse(riegos[m.id].d)) / 864e5) : 0;
+const regadaHoy = m => riegos[m.id]?.d === hoy();
+
+function pintarJardin() {
+  degradados = {};
+  const alto = 316 + Math.ceil(plantas.length / 2 - 1) * 194;
+  const azar = i => (Math.sin(i * 127.1) * 43758.5453 % 1 + 1) % 1; // siempre el mismo pasto
+  const pasto = Array.from({length: alto / 3 | 0}, (_, i) => {
+    const x = azar(i) * 400, y = 185 + azar(i + 500) * (alto - 190);
+    return i % 6 ? `<path d="M${x} ${y}l-3 -8M${x} ${y}l0 -10M${x} ${y}l3 -8" stroke="#5fae5b" stroke-width="1.4" stroke-linecap="round"/>`
+      : `<circle cx="${x}" cy="${y}" r="2" fill="${i % 4 ? '#fff' : '#ffd0e4'}"/>`;
+  }).join('');
+  const cerca = Array.from({length: 17}, (_, i) => `<path d="M${i * 25 - 6} 192v-42l6 -8l6 8v42Z"/>`).join('');
+  const matas = plantas.map((m, i) => {
+    const [x, y] = lugarMata(i);
+    return `<g class="mata" data-i="${i}" role="button" tabindex="0" transform="translate(${x} ${y})">
+      <rect x="-85" y="-165" width="170" height="185" fill="transparent"/>
+      <ellipse class="halo" cy="4" rx="72" ry="17" fill="#fff6c8aa"/>
+      <ellipse cy="5" rx="52" ry="11" fill="#7a5136"/><ellipse cy="3" rx="44" ry="7" fill="#94674a"/>
+      <g class="crece"><g class="mece" style="animation-delay:${-i * 1.3}s">${dibujarMata(m)}</g></g>
+      <g class="bicho"><g class="vuela" style="animation-delay:${-i * 2.1}s">
+        <g class="ala"><path transform="scale(1.7)" d="M0 0C-12 -12 -15 2 0 2C-10 6 -8 12 0 4C8 12 10 6 0 2C15 2 12 -12 0 0Z" fill="${['#ffb3d6', '#b9a8ff', '#ffd98a', '#a8dcff'][i % 4]}" stroke="#fff" stroke-width=".8"/></g>
+        <circle class="luz" r="2.6" fill="#fff6a8"/></g></g>
+    </g>`;
+  }).join('');
+  jardin.querySelector('svg')?.remove();
+  jardin.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 400 ${alto}"><defs>${Object.values(degradados).join('')}
+    <linearGradient id="jpasto" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a5dc93"/><stop offset="1" stop-color="#6dbb68"/></linearGradient></defs>
+    <g class="suelo"><path d="M0 150Q90 95 190 142T400 118V260H0Z" fill="#b5dfae"/><path d="M0 168Q120 130 240 165T400 150V260H0Z" fill="#98d08f"/>
+      <g fill="#fff" stroke="#d9cfee" stroke-width="1"><path d="M0 157h400v7H0ZM0 176h400v7H0Z"/>${cerca}</g>
+      <path d="M0 190Q200 178 400 190V${alto}H0Z" fill="url(#jpasto)"/>${pasto}</g>${matas}</svg>`);
+  jardin.querySelectorAll('.mata').forEach((g, i) => {
+    g.setAttribute('aria-label', plantas[i].nombre);
+    g.onclick = () => elegir(plantas[i]);
+    g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(plantas[i]); } };
+  });
+  elegir(plantas.includes(elegida) ? elegida : plantas[0]);
+}
+
+function elegir(m) {
+  elegida = m;
+  const n = veces(m), faltan = RIEGOS - n, sed = n > 0 && diasSin(m) >= 3;
+  jardin.querySelectorAll('.mata').forEach((g, i) => {
+    const k = Math.min(1, veces(plantas[i]) / RIEGOS);
+    g.style.setProperty('--g', .55 + .45 * k);
+    g.style.setProperty('--f', k);
+    g.classList.toggle('elegida', plantas[i] === m);
+    g.classList.toggle('florecida', k === 1);
+    g.classList.toggle('sed', k > 0 && diasSin(plantas[i]) >= 3);
+  });
+  const $ = q => ficha.querySelector(q);
+  $('strong').textContent = m.nombre;
+  $('.texto').textContent = [m.fecha, m.texto].filter(Boolean).join(' · ');
+  $('.estado').textContent = sed ? 'Tiene sed, te extrañó 🥺' : faltan > 0
+    ? `${faltan === 1 ? 'Le falta' : 'Le faltan'} ${p(faltan, 'riego', 'riegos')} para florecer`
+    : `Florecida 🌸 La has regado ${p(n, 'vez', 'veces')}`;
+  $('.regar').disabled = regadaHoy(m);
+  $('.regar').textContent = regadaHoy(m) ? 'Mañana la riegas otra vez ♡' : '💧 Regar';
+  $('.ver3d').hidden = !m.url;
+  if (m.url) $('.ver3d').href = m.url;
+  $('.ramo').hidden = !m.foto;
+  if (m.foto) {
+    enderezar($('.ramo img'), m.foto);
+    $('.ramo img').src = foto(m.foto.id, 200);
+    $('.ramo').onclick = () => abrirGaleria([m.foto], 0);
+  }
+}
+
+ficha.querySelector('.regar').onclick = () => {
+  const m = elegida, i = plantas.indexOf(m), [x, y] = lugarMata(i);
+  if (regadaHoy(m)) return;
+  riegos[m.id] = {n: veces(m) + 1, d: hoy()};
+  try { localStorage.setItem('jardin', JSON.stringify(riegos)); } catch {}
+  const boton = ficha.querySelector('.regar');
+  boton.disabled = true;
+  const agua = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  agua.setAttribute('transform', `translate(${x + 42} ${y - 150})`);
+  agua.innerHTML = `<g class="regadera"><path d="M-14 -4L-36 -16" stroke="#8f7fd0" stroke-width="6" stroke-linecap="round"/><ellipse cx="-38" cy="-17" rx="4" ry="8" fill="#b9acec" transform="rotate(28 -38 -17)"/>
+    <path d="M14 -10C32 -14 32 14 13 10" fill="none" stroke="#8f7fd0" stroke-width="4"/><path d="M-16 -14H16L13 16H-13Z" fill="#b9acec" stroke="#8f7fd0" stroke-width="2"/>
+    <path d="M0 8C-9 2 -8 -6 -3 -6Q0 -6 0 -3Q0 -6 3 -6C8 -6 9 2 0 8Z" fill="#ff9cc6"/></g>` +
+    Array.from({length: 9}, (_, k) => `<path class="gota" style="animation-delay:${.65 + (k * 7 % 9) * .06}s" d="M${-74 + k * 6} 8c-3 5 -3 8 0 8s3 -3 0 -8Z" fill="#8fd0ff"/>`).join('');
+  jardin.querySelector('svg').append(agua);
+  setTimeout(() => elegir(elegida), 1300); // crece cuando ya le cayó el agua
+  setTimeout(() => {
+    agua.remove();
+    if (veces(m) !== RIEGOS) return;
+    const c = jardin.querySelectorAll('.mata')[i].getBoundingClientRect();
+    for (let k = 0; k < 26; k++) { // floreció: corazones
+      const h = document.createElement('span'), ang = Math.random() * Math.PI * 2, dist = 60 + Math.random() * 130;
+      h.className = 'corazon';
+      h.textContent = ['🌸', '💗', '🤍', '💜'][k % 4];
+      h.style.left = c.left + c.width / 2 + 'px';
+      h.style.top = c.top + c.height / 3 + 'px';
+      h.style.setProperty('--x', Math.cos(ang) * dist + 'px');
+      h.style.setProperty('--y', Math.sin(ang) * dist + 'px');
+      h.onanimationend = () => h.remove();
+      document.body.append(h);
+    }
+  }, 2400);
+};
+
+async function cargarJardin(id) { // fotos y ramos nuevos desde Drive
+  const TIPOS = [[/tulip/, 'tulipan'], [/orqu/, 'orquidea'], [/girasol/, 'girasol'], [/margarit|crisant/, 'margarita'], [/liri|azucena/, 'lirio'], [/\brosas?\b/, 'rosa']];
+  for (const f of await driveListar(id, "mimeType contains 'image/'")) {
+    const [, dia, resto] = f.name.replace(/\.\w+$/, '').match(/^(\d{4}-\d{2}-\d{2})?\s*(.*)$/);
+    const nombre = sinNumero(resto).trim() || 'Flores', clave = sinTildes(nombre);
+    const ya = !dia && plantas.find(m => m.url && sinTildes(m.nombre) === clave);
+    if (ya) { ya.foto = f; ya.texto = f.description || ya.texto; continue; }
+    const color = COLORES.find(([r]) => r.test(clave));
+    plantas.push({id: f.id, tipo: TIPOS.find(([r]) => r.test(clave))?.[1] || 'margarita', colores: color && [color[1]], nombre, texto: f.description || '', foto: f,
+      fecha: dia && new Date(dia + 'T12:00').toLocaleDateString('es-CO', {day: 'numeric', month: 'long', year: 'numeric'})});
+  }
+  pintarJardin();
+}
+pintarJardin();
+
 async function cargarDrive() {
   cargarCinnamoroll().catch(() => {}); // si falla, se queda el dibujo
   citas.textContent = listaCartas.textContent = 'Cargando…';
   try {
     const todas = await carpetasDrive;
     const cartas = llamada(todas, 'cartas'), sitios = llamada(todas, 'lugares');
+    const flores = todas.find(c => sinTildes(c.name) === 'jardin');
+    if (flores) cargarJardin(flores.id).catch(() => {}); // si falla, quedan las cuatro plantas de siempre
     if (cartas) cargarCartas(cartas.id).catch(e => listaCartas.textContent = 'No pude cargar las cartas 😢 (' + e.message + ')');
     else listaCartas.textContent = 'Todavía no hay cartas 💌';
     // la carpeta de Practica Mon Minet solo se abre con la contraseña desde la luna: se reconoce por la huella
     // (SHA-256) de su ID, que no revela la dirección, o por el nombre aunque tenga tildes
     const huellas = await Promise.all(todas.map(c => huella(c.id)));
-    const carpetas = todas.filter((c, i) => c !== cartas && c !== sitios && huellas[i] !== MINET_HUELLA &&
+    const carpetas = todas.filter((c, i) => c !== cartas && c !== sitios && c !== flores && huellas[i] !== MINET_HUELLA &&
       !/practica|minet/i.test(c.name.normalize('NFD').replace(/[̀-ͯ]/g, '')));
     const archivos = await Promise.all(carpetas.map(c =>
       driveListar(c.id, "(mimeType contains 'image/' or mimeType contains 'video/')")));
