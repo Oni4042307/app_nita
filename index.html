@@ -4,14 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Para ti ❤</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Pacifico&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Pacifico&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <style>
-/* Paleta Cinnamoroll */
-:root{--cielo:#dff2fc;--azul:#8ccbee;--azul-osc:#4a8fc4;--rosado:#f7a8c4;--rosa-letra:#f48fb8;--fondo:#eef8fe;--texto:#3b5f80}
+/* Paleta Cinnamoroll · look "Noche Soñada" (lavanda, índigo y rosa) */
+:root{--cielo:#e9e6fb;--azul:#9a8fd6;--azul-osc:#5b55a8;--rosado:#f4a2c4;--rosa-letra:#f48fb8;--fondo:#f3f1fb;--texto:#45427a}
 *{box-sizing:border-box}
-body{margin:0;font-family:'Fredoka',system-ui,sans-serif;background:var(--fondo) repeating-conic-gradient(#e6f4fd 0 25%,transparent 0 50%) 0 0/28px 28px;color:var(--texto)}
+body{margin:0;font-family:'Nunito',system-ui,sans-serif;color:var(--texto);
+  background:var(--fondo);background-attachment:fixed;
+  background-image:radial-gradient(circle at 16% 12%,#ffffffcc,transparent 42%),radial-gradient(circle at 86% 9%,#efe9ff,transparent 40%),radial-gradient(circle at 70% 88%,#fdeef6,transparent 45%)}
 /* letra tipo logo de Cinnamoroll: rosada con borde blanco y sombra celeste */
 h1,.titulo,#citas summary span,.carta strong,#carta h2,#pregunta,.grande{font-family:'Pacifico',cursive;font-weight:400;color:var(--rosa-letra);
   text-shadow:2px 0 #fff,-2px 0 #fff,0 2px #fff,0 -2px #fff,2px 2px #fff,-2px -2px #fff,2px -2px #fff,-2px 2px #fff,3px 4px 0 var(--azul)}
@@ -45,7 +47,7 @@ main section:not([hidden]){animation:entrar .4s ease-out}
 .estela{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .estela .humo{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:5 4;stroke-linecap:round;opacity:.9}
 .estela text{font-family:'Pacifico',cursive;font-size:40px;fill:#ffffff40;stroke-width:1.8;stroke-dasharray:3 2}
-nav{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px 8px;background:#eef8fed9;backdrop-filter:blur(6px)}
+nav{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px 8px;background:#f3f1fbd9;backdrop-filter:blur(6px)}
 nav button{padding:8px 16px;border:2px solid var(--azul);border-radius:999px;background:#fff;font:inherit;font-weight:600;font-size:1rem;color:var(--azul-osc);cursor:pointer;transition:background .2s,color .2s,scale .2s}
 nav button[aria-selected=true]{background:var(--rosado);border-color:var(--rosa-letra);color:#fff;scale:1.06;animation:rebote .4s}
 @keyframes rebote{40%{scale:1.15}}
@@ -117,7 +119,7 @@ body.noche nav button:not(.solo-noche),body:not(.noche) .solo-noche{display:none
 .rasca figcaption{padding:8px 12px;background:#24122f;text-align:center}
 /* Inicio */
 #inicio{position:fixed;inset:0;z-index:2;display:grid;place-items:center;overflow:hidden;padding:16px;text-align:center;
-  background:linear-gradient(#e9f7ff,#fdf0f6);color:var(--azul-osc);
+  background:linear-gradient(170deg,#efe9ff,#f6edfb 55%,#fdeef6);color:var(--azul-osc);
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:opacity .6s}
 #inicio.saliendo{opacity:0}
 .flota{position:absolute;bottom:-40px;font-size:22px;opacity:.7;animation:subir linear infinite;pointer-events:none}
@@ -183,6 +185,19 @@ body.noche nav button:not(.solo-noche),body:not(.noche) .solo-noche{display:none
 .gal.ant{left:10px}.gal.sig{right:10px}
 .gal.cuenta{top:16px;left:50%;translate:-50% 0;padding:4px 12px;font-size:.9rem;cursor:default}
 @media (pointer:coarse){.gal.ant,.gal.sig{display:none}} /* en el celular se desliza con el dedo */
+/* ===== Look "Noche Soñada": vidrio esmerilado y sombras suaves (no toca el encabezado ni los Cinnamoroll) ===== */
+.carta,#citas details,#ventana,#mapa,dialog,#carta{
+  border-width:1px;border-color:#ffffffd0;border-radius:18px;
+  background:rgba(255,255,255,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  box-shadow:0 12px 28px rgba(70,56,130,.14)}
+.cancion{border-radius:18px;box-shadow:0 12px 28px rgba(70,56,130,.14)}
+.cuerpo{background:repeating-conic-gradient(#efe9fb 0 25%,#fff 0 50%) 0 0/18px 18px}
+.carta{transition:transform .2s,box-shadow .2s}
+.carta:hover{transform:translateY(-2px);box-shadow:0 16px 32px rgba(70,56,130,.18)}
+.album button{border-color:#fff;border-radius:14px;box-shadow:0 0 0 2px var(--azul),0 6px 16px rgba(70,56,130,.12)}
+#inicio .opciones button,#carta button,#clave-minet button{box-shadow:0 7px 16px rgba(70,56,130,.22)}
+nav button{box-shadow:0 4px 10px rgba(70,56,130,.08)}
+.brillo{text-shadow:0 0 8px #fff2c9}
 </style>
 </head>
 <body>
