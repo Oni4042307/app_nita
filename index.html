@@ -106,9 +106,15 @@ body.noche .luna{animation:none;box-shadow:inset 0 0 0 23px #ff6b8b;filter:drop-
 body.noche nav{background:#160b1fd9}
 body.noche nav button,body.noche .carta,body.noche #citas details,body.noche dialog:not(#foto){background:#24122f}
 body.noche nav button:not(.solo-noche),body:not(.noche) .solo-noche{display:none}
-#clave-minet{display:flex;gap:8px;justify-content:center;margin:16px 0}
-#clave-minet input{flex:1;max-width:260px;padding:10px 16px;border:2px solid var(--azul);border-radius:999px;background:#24122f;color:var(--texto);font:inherit}
-#clave-minet button{padding:10px 18px;border:0;border-radius:999px;background:var(--rosado);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+#clave-minet{display:flex;flex-direction:column;align-items:center;gap:20px;margin:18px 0}
+#clave-minet .pin-dots{display:flex;gap:16px}
+#clave-minet .pin-dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--azul);transition:background .15s,transform .15s}
+#clave-minet .pin-dots i.on{background:var(--rosado);border-color:var(--rosado);transform:scale(1.18)}
+#clave-minet .teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(252px,78vw)}
+#clave-minet .teclado button{aspect-ratio:1;border:0;border-radius:50%;background:#24122f;color:var(--texto);font:inherit;font-size:1.6rem;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.35);transition:transform .1s,background .15s,color .15s}
+#clave-minet .teclado button:active{transform:scale(.9);background:var(--rosado);color:#fff}
+#clave-minet .teclado .vacio{visibility:hidden}
+#clave-minet .teclado .borrar{font-size:1.3rem;font-weight:400}
 #minet-msg{text-align:center;opacity:.85}
 /* rasca y descubre: el lienzo tapa la foto y se borra con el dedo; los lados quedan libres para hacer scroll */
 .rascas{display:grid;gap:22px;justify-items:center}
@@ -283,7 +289,23 @@ body.sky-dia .brillo{opacity:0;animation:none}
   <section id="lugares" hidden><h1>Nuestros lugares</h1><div id="mapa"></div><p class="centro" id="lugares-msg"></p></section>
   <section id="minet" hidden>
     <h1>Practica Mon Minet</h1>
-    <form id="clave-minet"><input type="password" placeholder="Contraseña" autocomplete="off" required><button>Abrir 🔓</button></form>
+    <div id="clave-minet">
+      <div class="pin-dots"><i></i><i></i><i></i><i></i></div>
+      <div class="teclado">
+        <button type="button" data-n="1">1</button>
+        <button type="button" data-n="2">2</button>
+        <button type="button" data-n="3">3</button>
+        <button type="button" data-n="4">4</button>
+        <button type="button" data-n="5">5</button>
+        <button type="button" data-n="6">6</button>
+        <button type="button" data-n="7">7</button>
+        <button type="button" data-n="8">8</button>
+        <button type="button" data-n="9">9</button>
+        <button type="button" class="vacio" disabled></button>
+        <button type="button" data-n="0">0</button>
+        <button type="button" class="borrar" aria-label="Borrar">⌫</button>
+      </div>
+    </div>
     <p id="minet-msg"></p>
     <div class="rascas"></div>
   </section>
@@ -441,20 +463,31 @@ document.getElementById('luna').onclick = () => {
 // aparece en el código: va cifrada en mon-minet.bin (AES-GCM, clave derivada de la contraseña con PBKDF2),
 // así que solo con la contraseña se sabe qué carpeta leer. Se genera con herramientas/cifrar.mjs.
 const rascas = document.querySelector('.rascas'), msgMinet = document.getElementById('minet-msg');
-const formMinet = document.getElementById('clave-minet');
+const tecladoMinet = document.getElementById('clave-minet');
+const puntosPin = tecladoMinet.querySelector('.pin-dots');
+const LARGO_PIN = 4;
+let pin = '';
+const pintarPin = () => [...puntosPin.children].forEach((d, i) => d.classList.toggle('on', i < pin.length));
 function cerrarMinet() {
   rascas.textContent = '';
   msgMinet.textContent = '';
-  formMinet.reset();
-  formMinet.hidden = false;
+  pin = ''; pintarPin();
+  tecladoMinet.hidden = false;
 }
-formMinet.onsubmit = async e => {
-  e.preventDefault();
+tecladoMinet.querySelector('.teclado').onclick = async e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.classList.contains('borrar')) { pin = pin.slice(0, -1); msgMinet.textContent = ''; return pintarPin(); }
+  if (b.dataset.n == null || pin.length >= LARGO_PIN) return;
+  pin += b.dataset.n; pintarPin();
+  if (pin.length < LARGO_PIN) return;
   msgMinet.textContent = 'Abriendo…';
+  const intento = pin;
   try {
-    await abrirMinet(formMinet.elements[0].value);
+    await abrirMinet(intento);
   } catch (err) {
     msgMinet.textContent = err.message;
+    pin = ''; pintarPin();
   }
 };
 async function abrirMinet(clave) {
@@ -474,7 +507,7 @@ async function abrirMinet(clave) {
   const fotos = await driveListar(carpeta, "mimeType contains 'image/'");
   if (!document.body.classList.contains('noche')) return; // salió mientras cargaba
   if (!fotos.length) throw new Error('Todavía no hay fotos aquí 😏');
-  formMinet.hidden = true;
+  tecladoMinet.hidden = true;
   msgMinet.textContent = 'Rasca cada foto para descubrirla ♡';
   // las imágenes grandes de Drive ya vienen giradas, así que no hace falta enderezarlas
   for (const f of fotos) rascas.append(tarjetaRasca(foto(f.id, 1600), f.description));
